@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDCAの基礎知識</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1b1f1d;--muted:#66736c;--line:#dce7df;--green:#149447;--green-soft:#e9f8ef;--red:#d83b31;--red-soft:#fff0ee;--shadow:0 18px 45px rgba(20,148,71,.14)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}button{font:inherit}.app{width:min(100%,460px);min-height:100vh;margin:0 auto;display:flex;flex-direction:column;padding:18px}.topbar{display:flex;align-items:center;justify-content:space-between;min-height:42px}.badge{min-width:82px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--green);font-size:13px;font-weight:700;text-align:center}.progress{flex:1;height:8px;margin-left:12px;overflow:hidden;border-radius:999px;background:var(--green-soft)}.progress-bar{width:0%;height:100%;border-radius:inherit;background:var(--green);transition:width 260ms ease}.screen{flex:1;display:none;flex-direction:column;justify-content:center;gap:22px}.screen.active{display:flex}.hero,.panel{border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:var(--shadow)}.hero{padding:34px 24px}h1,h2,p{margin:0}h1{color:var(--green);font-size:clamp(34px,10vw,48px);line-height:1.08;letter-spacing:0}.subtitle{margin-top:14px;color:var(--muted);font-size:16px;line-height:1.7}.primary-btn,.answer-btn{width:100%;min-height:56px;border-radius:8px;border:0;cursor:pointer;font-weight:800;transition:transform 140ms ease,border-color 140ms ease,background 140ms ease,color 140ms ease}.primary-btn{background:var(--green);color:white;font-size:18px}.primary-btn:active,.answer-btn:active{transform:scale(.98)}.panel{padding:22px}.level{margin-bottom:10px;color:var(--green);font-size:13px;font-weight:800}.question{font-size:24px;line-height:1.38;font-weight:850}.answers{display:grid;gap:12px}.answer-btn{display:flex;align-items:center;justify-content:flex-start;padding:14px 16px;border:2px solid var(--line);background:#fff;color:var(--ink);line-height:1.35;text-align:left}.answer-btn.correct{border-color:var(--green);background:var(--green-soft);color:var(--green)}.answer-btn.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}.answer-btn:disabled{cursor:default}.feedback{min-height:28px;color:var(--muted);font-size:16px;font-weight:800;text-align:center}.feedback.ok{color:var(--green)}.feedback.ng{color:var(--red)}.score{text-align:center}.score-number{margin:10px 0 6px;color:var(--green);font-size:60px;line-height:1;font-weight:900}.score-label{color:var(--muted);font-size:16px;line-height:1.7}@media (max-width:360px){.app{padding:14px}.hero,.panel{padding:20px}.question{font-size:21px}.answer-btn{min-height:52px;padding:12px 13px}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="topbar" aria-hidden="true"><div class="badge" id="counter">START</div><div class="progress"><div class="progress-bar" id="progressBar"></div></div></div>
+<section class="screen active" id="startScreen"><div class="hero"><h1>PDCAの基礎知識</h1><p class="subtitle">1問1答で全8問。答えを選ぶと次の問題へ進みます。</p></div><button class="primary-btn" id="startBtn" type="button">スタート</button></section>
+<section class="screen" id="quizScreen"><div class="panel"><p class="level" id="levelText"></p><h2 class="question" id="questionText"></h2></div><div class="answers" id="answers"></div><p class="feedback" id="feedback" aria-live="polite"></p></section>
+<section class="screen" id="resultScreen"><div class="panel score"><p class="level">結果発表</p><h2 class="question">おつかれさまでした</h2><div class="score-number"><span id="scoreText">0</span>/8</div><p class="score-label" id="scoreMessage"></p></div><button class="primary-btn" id="restartBtn" type="button">タイトルに戻る</button></section>
+</main>
+<script>
+const quiz=[
+{level:"第1問（超初級）",question:"PDCAの「P」は何の略？",choices:["Plan（計画）","Practice（実践）","Produce（生産）"],answer:0},
+{level:"第2問",question:"PDCAの「D」は何の略？",choices:["Decide","Do","Develop"],answer:1},
+{level:"第3問",question:"PDCAの「C」は何の略？",choices:["Check","Create","Continue"],answer:0},
+{level:"第4問",question:"PDCAの「A」は何の略？",choices:["Action","Answer","Arrange"],answer:0},
+{level:"第5問",question:"PDCAで成果を確認する工程は？",choices:["Plan","Check","Action"],answer:1},
+{level:"第6問",question:"PDCAの目的として最も適切なのは？",choices:["一度計画を立てて終わること","継続的に改善を行うこと","売上だけを伸ばすこと"],answer:1},
+{level:"第7問",question:"PDCAを日本の品質管理に広めたことで知られ、「デミング・サイクル」とも呼ばれるようになった人物は？",choices:["ピーター・ドラッカー","W・エドワーズ・デミング","マイケル・ポーター"],answer:1},
+{level:"第8問",question:"PDCAで改善内容を次の計画へ反映させる工程は？",choices:["Action","Do","Check"],answer:0}
+];
+const startScreen=document.getElementById("startScreen"),quizScreen=document.getElementById("quizScreen"),resultScreen=document.getElementById("resultScreen"),counter=document.getElementById("counter"),progressBar=document.getElementById("progressBar"),levelText=document.getElementById("levelText"),questionText=document.getElementById("questionText"),answers=document.getElementById("answers"),feedback=document.getElementById("feedback"),scoreText=document.getElementById("scoreText"),scoreMessage=document.getElementById("scoreMessage");
+let current=0,score=0,audioContext;
+function showScreen(screen){[startScreen,quizScreen,resultScreen].forEach(function(item){item.classList.remove("active")});screen.classList.add("active")}
+function updateProgress(){const playing=quizScreen.classList.contains("active");counter.textContent=playing?(current+1)+"/8":"START";progressBar.style.width=playing?(current/quiz.length*100)+"%":"0%"}
+function playTone(type){const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;audioContext=audioContext||new AudioContext();const now=audioContext.currentTime;if(type==="chime"){[523.25,659.25,783.99].forEach(function(frequency,index){const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type="sine";oscillator.frequency.value=frequency;oscillator.connect(gain);gain.connect(audioContext.destination);gain.gain.setValueAtTime(0,now+index*.08);gain.gain.linearRampToValueAtTime(.16,now+index*.08+.015);gain.gain.exponentialRampToValueAtTime(.001,now+index*.08+.22);oscillator.start(now+index*.08);oscillator.stop(now+index*.08+.24)});return}const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type="square";oscillator.frequency.value=180;oscillator.connect(gain);gain.connect(audioContext.destination);gain.gain.setValueAtTime(.13,now);gain.gain.exponentialRampToValueAtTime(.001,now+.22);oscillator.start(now);oscillator.stop(now+.24)}
+function renderQuestion(){const item=quiz[current];levelText.textContent=item.level;questionText.textContent=item.question;feedback.textContent="";feedback.className="feedback";answers.innerHTML="";updateProgress();item.choices.forEach(function(choice,index){const button=document.createElement("button");button.type="button";button.className="answer-btn";button.textContent=(index+1)+". "+choice;button.addEventListener("click",function(){selectAnswer(index)});answers.appendChild(button)})}
+function selectAnswer(index){const item=quiz[current],isCorrect=index===item.answer,buttons=[...answers.querySelectorAll("button")];buttons.forEach(function(button,buttonIndex){button.disabled=true;if(buttonIndex===item.answer)button.classList.add("correct");if(buttonIndex===index&&!isCorrect)button.classList.add("wrong")});if(isCorrect){score+=1;feedback.textContent="正解！";feedback.classList.add("ok");playTone("chime")}else{feedback.textContent="不正解";feedback.classList.add("ng");playTone("beep")}window.setTimeout(function(){current+=1;if(current<quiz.length)renderQuestion();else showResult()},900)}
+function showResult(){showScreen(resultScreen);counter.textContent="RESULT";progressBar.style.width="100%";scoreText.textContent=score;scoreMessage.textContent=score===quiz.length?"全問正解です。PDCAの流れはばっちりです。":"タイトルに戻って、もう一度チャレンジできます。"}
+document.getElementById("startBtn").addEventListener("click",async function(){if(audioContext&&audioContext.state==="suspended")await audioContext.resume();current=0;score=0;showScreen(quizScreen);renderQuestion()});
+document.getElementById("restartBtn").addEventListener("click",function(){current=0;score=0;showScreen(startScreen);updateProgress()});
+updateProgress();
+</script>
+</body>
+</html>
